@@ -146,7 +146,67 @@
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   }
+  /* --- Estimación del alto de fila para celdas combinadas con ajuste de texto ---
+     Excel ajusta solo el alto de las filas con texto ajustado en celdas simples; en celdas combinadas
+     no lo hace, por lo que se calcula aquí (fuente Arial; anchos de carácter en fracción de em). */
+  const WRAP = new Set([1, 9, 10, 11, 12, 18, 19]);       // estilos con ajuste de texto
+  const BOLD = new Set([1, 6, 7, 8, 10, 11, 12, 13, 15, 17, 18]);
+  const PT = { 6: 12, 19: 9 };                              // tamaño de fuente distinto de 10
+  function emCar(ch) {
+    if (' ilj.,;:!|\'·'.includes(ch)) return 0.26;
+    if ('ftrI()[]-/'.includes(ch)) return 0.33;
+    if ('mwMW%'.includes(ch)) return 0.86;
+    if (ch >= 'A' && ch <= 'Z' || 'ÁÉÍÓÚÑ'.includes(ch)) return 0.7;
+    return 0.56;
+  }
+  function lineasTexto(txt, anchoPx, pt, negrita) {
+    const pxEm = pt * 96 / 72 * (negrita ? 1.07 : 1) * 1.04;   // 4 % de holgura
+    let n = 0;
+    String(txt).split('\n').forEach(par => {
+      let linea = 0; n++;
+      par.split(' ').forEach((w, k) => {
+        let wpx = 0; for (const ch of w) wpx += emCar(ch) * pxEm;
+        const esp = (k && linea) ? 0.26 * pxEm : 0;
+        if (linea && linea + esp + wpx > anchoPx) { n++; linea = 0; } else linea += esp;
+        while (wpx > anchoPx) { wpx -= anchoPx; n++; }      // palabra más larga que la celda
+        linea += wpx;
+      });
+    });
+    return n;
+  }
+  function altoFilas(sh, merges) {
+    const anchoCol = (i) => ((sh.cols && sh.cols[i]) || 8.43) * 7 + 5;   // px por columna (96 ppp)
+    const comb = {};                                         // "fila,col" → n° de columnas combinadas (0 = se omite)
+    merges.forEach(m => {
+      const [a, b] = m.split(':'); if (!b) return;
+      const ra = parseInt(a.replace(/\D/g, ''), 10), rb = parseInt(b.replace(/\D/g, ''), 10);
+      const ca = colToIdx(a.replace(/\d/g, '')), cb = colToIdx(b.replace(/\d/g, ''));
+      comb[(ra - 1) + ',' + ca] = ra === rb ? cb - ca + 1 : 0; // combinación vertical: se omite
+    });
+    const altos = {};
+    sh.rows.forEach((row, ri) => {
+      if (!row || (sh.heights && sh.heights[ri])) return;
+      let alto = 0, hayComb = false;
+      row.forEach((cell, ci) => {
+        if (!cell || typeof cell !== 'object' || cell.v == null || cell.v === '' || !WRAP.has(cell.s || 0)) return;
+        const span = comb[ri + ',' + ci] ?? 1; if (!span) return; if (span > 1) hayComb = true;
+        let px = -8; for (let k = 0; k < span; k++) px += anchoCol(ci + k);
+        const pt = PT[cell.s] || 10;
+        const n = lineasTexto(cell.v, Math.max(px, 10), pt, BOLD.has(cell.s));
+        alto = Math.max(alto, n * (pt <= 9 ? 12 : 12.75) + 2);
+      });
+      if (hayComb && alto > 15) altos[ri] = Math.min(409, Math.round(alto * 4) / 4);
+    });
+    return altos;
+  }
+
   function sheetXml(sh) {
+    // celdas con «span»: se combinan horizontalmente con las columnas siguientes
+    const merges = (sh.merges || []).slice();
+    sh.rows.forEach((row, ri) => row && row.forEach((cell, ci) => {
+      if (cell && typeof cell === 'object' && cell.span > 1) merges.push(`${idxToCol(ci)}${ri + 1}:${idxToCol(ci + cell.span - 1)}${ri + 1}`);
+    }));
+    const altos = altoFilas(sh, merges);
     let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
     // Ajustar al ancho de una página (oficio)
     x += '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
@@ -173,11 +233,12 @@
         else if (typeof v === 'boolean') rx += `<c r="${ref}" s="${s}" t="b"><v>${v ? 1 : 0}</v></c>`;
         else rx += `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
       });
-      const ht = sh.heights && sh.heights[ri] ? ` ht="${sh.heights[ri]}" customHeight="1"` : '';
+      const h = (sh.heights && sh.heights[ri]) || altos[ri];
+      const ht = h ? ` ht="${h}" customHeight="1"` : '';
       x += `<row r="${ri + 1}"${ht}>${rx}</row>`;
     });
     x += '</sheetData>';
-    if (sh.merges && sh.merges.length) x += `<mergeCells count="${sh.merges.length}">` + sh.merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+    if (merges.length) x += `<mergeCells count="${merges.length}">` + merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
     x += '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>';
     // paperSize 14 = Folio / oficio (8,5 × 13 pulgadas; 216 × 330 mm)
     x += `<pageSetup paperSize="14" orientation="${sh.landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>`;

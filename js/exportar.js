@@ -20,7 +20,7 @@
     merges.push(`A1:${col(Math.min(nCols - 1, 14))}1`);
     rows[2] = [{ v: 'Rodal:', s: s.subtitle }, null, { v: r.id, s: s.subtitle }];
     merges.push('A3:B3', 'C3:D3');
-    rows[3] = [{ v: `${r.simpodico ? 'Bosque simpódico · ' : ''}Tipo forestal: ${r.tipo.nombre} · Estado de desarrollo: ${r.estado.estado || '—'} · Categoría (Ley 20.283): ${r.categoria.cat} · ${r.nP} parcela(s) de ${fa(r.area)} m²`, s: s.note }];
+    rows[3] = [{ v: `${r.simpodico ? 'Bosque simpódico · ' : ''}Tipo forestal: ${r.tipo.nombre} · Estado de desarrollo: ${r.estado.estado || '—'} · Categoría (Ley 20.283): ${r.categoria.cat} · ${r.nP} parcela(s) de ${fa(r.area)} m²`, s: s.note, span: nCols }];
     const h5 = [{ v: 'Especie', s: s.header }, { v: null, s: s.header }, { v: null, s: s.header }];
     const h6 = [{ v: 'Rango (cm)                 ≤  Ø  <', s: s.header }, { v: null, s: s.header }, { v: 'Mc', s: s.header }];
     const h7 = [{ v: null, s: s.header }, { v: null, s: s.header }, { v: null, s: s.header }];
@@ -62,12 +62,12 @@
     if (r.simpodico) notas.push('Bosque simpódico: N = individuos (cepas) por hectárea; G y V incluyen todos los vástagos (ramas), cada uno con su DAP; cada individuo se clasifica por su diámetro equivalente √(Σ d²). Vástagos: ' + Math.round(r.tot.ini.tallos) + ' /ha inicial, ' + Math.round(r.tot.res.tallos) + ' /ha residual. DMC calculado ' + (r.dmcPorVastago ? 'por vástago.' : 'por individuo (diámetro equivalente).'));
     notas.push('Ini. = inicial; Res. = residual después de la intervención inmediata. Mc = marca de clase. Densidad en árboles enteros por hectárea: en cada especie los valores por clase se redondean de modo que sumen el total de la especie redondeado; Otras y Total suman esos enteros.');
     rows.push([]);
-    notas.forEach(n => rows.push([{ v: n, s: s.note }]));
+    notas.forEach(n => rows.push([{ v: n, s: s.note, span: nCols }]));
     return { name: nombreHoja, rows, merges, cols: [7, 7, 6, ...Array(4 * (bloques.length + 1)).fill(8.5)], freeze: [7, 3], landscape: true };
   }
 
   function hojaResumen(S) {
-    const s = ST(); const rows = [[{ v: 'Resumen por rodal', s: s.title }], [{ v: `Región del proyecto: ${(window.NORMATIVA.REGIONES.find(x => x.id === S.config.region) || {}).nombre} · Muestreo: ${MUESTREO[S.config.muestreo] || ''}${S.config.fecha ? ' (' + S.config.fecha.split('-').reverse().join('-') + ')' : ''} · Parcela ${S.config.forma} de ${fa(S.config.area)} m² (${window.APP_descDims()}) · Archivo: ${S.archivo || ''} · Generado: ${new Date().toLocaleString('es-CL')}`, s: s.note }], []];
+    const s = ST(); const rows = [[{ v: 'Resumen por rodal', s: s.title }], [{ v: `Región del proyecto: ${(window.NORMATIVA.REGIONES.find(x => x.id === S.config.region) || {}).nombre} · Muestreo: ${MUESTREO[S.config.muestreo] || ''}${S.config.fecha ? ' (' + S.config.fecha.split('-').reverse().join('-') + ')' : ''} · Parcela ${S.config.forma} de ${fa(S.config.area)} m² (${window.APP_descDims()}) · Archivo: ${S.archivo || ''} · Generado: ${new Date().toLocaleString('es-CL')}`, s: s.note, span: 22 }], []];
     const H = ['Rodal', 'Superficie (ha)', 'Parcelas', 'Sup. parcela (m²)', 'Forma de crecimiento', 'Vástagos inicial (/ha)', 'Tipo forestal (D.S. 259)', 'Estado de desarrollo', 'Categoría (Ley 20.283)', 'Estructura', 'DMC inicial (cm)', 'DMC residual (cm)', 'Altura media (m)', 'N inicial (árb/ha)', 'N residual (árb/ha)', 'G inicial (m²/ha)', 'G residual (m²/ha)', 'G extraída (%)', 'V inicial (m³/ha)', 'V residual (m³/ha)', 'Actividad inmediata a ejecutar', 'Resultado de la verificación'];
     rows.push(H.map(h => ({ v: h, s: s.header })));
     S.rodales.forEach(id => {
@@ -78,8 +78,8 @@
         { v: r.bases.actividad ? r.bases.actividad.nombre : '—', s: s.wrap }, { v: r.bases.resultado, s: r.bases.clase === 'ok' ? s.ok : r.bases.clase === 'bad' ? s.bad : s.warn }]);
     });
     rows.push([]);
-    rows.push([{ v: 'Los volúmenes marcados como parciales excluyen especies sin función de volumen o sin altura promedio. Revise la hoja "Especies y conservación".', s: s.note }]);
-    return { name: 'Resumen', landscape: true, rows, cols: [8, 10, 9, 10, 13, 11, 22, 18, 20, 11, 10, 10, 10, 11, 11, 10, 10, 10, 10, 10, 34, 18], freeze: [4, 1] };
+    rows.push([{ v: 'Los volúmenes marcados como parciales excluyen especies sin función de volumen o sin altura promedio. Revise la hoja "Especies y conservación".', s: s.note, span: 22 }]);
+    return { name: 'Resumen', landscape: true, rows, cols: [8, 10, 9, 10, 13, 11, 22, 18, 20, 11, 10, 10, 10, 11, 11, 10, 10, 10, 10, 10, 34, 26], freeze: [4, 1] };
   }
 
   function hojaInventario(S) {
@@ -93,14 +93,14 @@
         const info = S.especiesInfo[a.key] || {};
         a.tallos.forEach(t => {
           const extr = t.extraido ? 'Sí' : (a.res === 0 ? 'Sí' : a.res < 1 ? 'Parcial (regla de área basal)' : 'No');
-          rows.push([{ v: numOtxt(id) }, { v: numOtxt(a.parcela) }, { v: t.arbolAuto ? null : numOtxt(t.arbol) }, { v: t.tipo || (a.nTallos > 1 ? null : null) }, { v: t.nombre }, { v: t.dap },
-            { v: info.nativa ? info.nombre : 'No figura en D.S. 68' }, { v: info.sci || '' }, { v: r2(r.alt[a.key], 2) },
-            { v: r2(t.g, 6) }, { v: a.fid || null }, { v: r2(t.v, 5) }, { v: a.nTallos }, { v: r2(a.dap, 2) },
-            { v: `${r.CL.arr[a.cl].li}–${r.CL.arr[a.cl].ls}` }, { v: extr }, { v: a.cat.code }]);
+          rows.push([{ v: numOtxt(id), s: s.text }, { v: numOtxt(a.parcela), s: s.text }, { v: t.arbolAuto ? null : numOtxt(t.arbol), s: s.text }, { v: t.tipo || null, s: s.text }, { v: t.nombre, s: s.text }, { v: t.dap, s: s.text },
+            { v: info.nativa ? info.nombre : 'No figura en D.S. 68', s: s.text }, { v: info.sci || '', s: s.text }, { v: r2(r.alt[a.key], 2), s: s.dec1 },
+            { v: r2(t.g, 6), s: s.text }, { v: a.fid || null, s: s.text }, { v: r2(t.v, 5), s: s.text }, { v: a.nTallos, s: s.int }, { v: r2(a.dap, 2), s: s.dec2 },
+            { v: `${r.CL.arr[a.cl].li}–${r.CL.arr[a.cl].ls}`, s: s.text }, { v: extr, s: s.text }, { v: a.cat.code, s: s.text }]);
         });
       });
     });
-    return { name: 'Inventario', rows, cols: [7, 8, 7, 9, 18, 7, 22, 26, 10, 10, 10, 10, 10, 12, 10, 12, 10], freeze: [1, 0] };
+    return { name: 'Inventario', rows, cols: [7, 8, 7, 9, 38, 7, 28, 30, 12, 11, 11, 11, 11, 16, 12, 26, 11], freeze: [1, 0] };
   }
 
   function hojaEstadisticos(S) {
@@ -118,11 +118,11 @@
     const est = window.APP_estratificado();
     if (est) rows.push([{ v: 'Conjunto (estratificado)', s: s.label }, { v: est.n, s: s.totInt }, { v: r2(est.t, 4), s: s.totDec3 }, { v: r2(est.N.media, 2), s: s.totDec1 }, { v: r2(est.G.media, 4), s: s.totDec2 }, { v: r2(est.N.var, 4), s: s.totDec2 }, { v: r2(est.G.var, 6), s: s.totDec3 }, { v: null, s: s.label }, { v: null, s: s.label }, { v: pc(est.N.ePct), s: s.pct }, { v: pc(est.G.ePct), s: s.pct }, { v: est.V ? r2(est.V.media, 2) : null, s: s.totDec1 }, { v: est.V ? pc(est.V.ePct) : null, s: s.pct }, { v: pc(est.intensidad), s: s.pct }]);
     rows.push([]);
-    rows.push([{ v: `Tipo de muestreo: ${MUESTREO[S.config.muestreo] || ''}. Parcela ${S.config.forma} de ${fa(S.config.area)} m² (${window.APP_descDims()}); factor de expansión ${fa(10000 / S.config.area)}.`, s: s.note }]);
-    rows.push([{ v: 'Error de muestreo = t(0,975; n−1) × S / √n, como porcentaje de la media. Varianza calculada con los valores por hectárea de cada parcela (n − 1). Intensidad de muestreo = superficie muestreada / superficie del rodal.', s: s.note }]);
-    if (S.config.muestreo === 'sistematico') rows.push([{ v: 'Muestreo sistemático: se aplican los estimadores del muestreo aleatorio simple.', s: s.note }]);
-    if (S.config.muestreo === 'dirigido') rows.push([{ v: 'Muestreo dirigido (no probabilístico): los estadísticos son sólo referenciales.', s: s.note }]);
-    if (est) rows.push([{ v: 'Conjunto estratificado: media ponderada por la superficie de cada rodal; en "Varianza" se informa la varianza de la media estratificada; t con Σ(nh − 1) grados de libertad.', s: s.note }]);
+    rows.push([{ v: `Tipo de muestreo: ${MUESTREO[S.config.muestreo] || ''}. Parcela ${S.config.forma} de ${fa(S.config.area)} m² (${window.APP_descDims()}); factor de expansión ${fa(10000 / S.config.area)}.`, s: s.note, span: 14 }]);
+    rows.push([{ v: 'Error de muestreo = t(0,975; n−1) × S / √n, como porcentaje de la media. Varianza calculada con los valores por hectárea de cada parcela (n − 1). Intensidad de muestreo = superficie muestreada / superficie del rodal.', s: s.note, span: 14 }]);
+    if (S.config.muestreo === 'sistematico') rows.push([{ v: 'Muestreo sistemático: se aplican los estimadores del muestreo aleatorio simple.', s: s.note, span: 14 }]);
+    if (S.config.muestreo === 'dirigido') rows.push([{ v: 'Muestreo dirigido (no probabilístico): los estadísticos son sólo referenciales.', s: s.note, span: 14 }]);
+    if (est) rows.push([{ v: 'Conjunto estratificado: media ponderada por la superficie de cada rodal; en "Varianza" se informa la varianza de la media estratificada; t con Σ(nh − 1) grados de libertad.', s: s.note, span: 14 }]);
     rows.push([]);
     rows.push(['Rodal', 'Parcela', 'Árboles', 'N (árb/ha)', 'G (m²/ha)', 'V (m³/ha)'].map(v => ({ v, s: s.header })));
     S.rodales.forEach(id => S.resultados[id].parcelas.forEach(p => rows.push([{ v: id, s: s.text }, { v: p.parcela, s: s.text }, { v: p.arboles, s: s.int }, { v: r2(p.n, 2), s: s.dec1 }, { v: r2(p.g), s: s.dec2 }, { v: r2(p.v, 2), s: s.dec1 }])));
@@ -133,7 +133,7 @@
   function hojaCoordenadas(S) {
     const s = ST(), U = S.utm || { huso: '', parcelas: {} };
     const rows = [[{ v: 'Coordenadas UTM de las parcelas de muestreo', s: s.title }],
-      [{ v: `Datum WGS 84 · Huso ${U.huso ? U.huso + ' S' : 'no informado'}`, s: s.note }], [],
+      [{ v: `Datum WGS 84 · Huso ${U.huso ? U.huso + ' S' : 'no informado'}`, s: s.note, span: 7 }], [],
       ['Rodal', 'Parcela', 'Árboles', 'N (árb/ha)', 'G (m²/ha)', 'Este (m)', 'Norte (m)'].map(v => ({ v, s: s.header }))];
     const num = (v) => v === '' || v == null ? null : Number(v);
     S.rodales.forEach(id => S.resultados[id].parcelas.forEach(p => {
@@ -141,7 +141,7 @@
       rows.push([{ v: isNaN(Number(id)) ? id : Number(id), s: s.text }, { v: isNaN(Number(p.parcela)) ? p.parcela : Number(p.parcela), s: s.text }, { v: p.arboles, s: s.int }, { v: r2(p.n, 2), s: s.dec1 }, { v: r2(p.g), s: s.dec2 }, { v: num(c.e), s: s.int }, { v: num(c.n), s: s.int }]);
     }));
     rows.push([]);
-    rows.push([{ v: 'Densidad y área basal por parcela, de carácter referencial, para apoyar el análisis de la homogeneidad del rodal.', s: s.note }]);
+    rows.push([{ v: 'Densidad y área basal por parcela, de carácter referencial, para apoyar el análisis de la homogeneidad del rodal.', s: s.note, span: 7 }]);
     return { name: 'Parcelas UTM', rows, cols: [10, 10, 10, 12, 12, 14, 14], freeze: [4, 0] };
   }
 
@@ -153,12 +153,12 @@
       const r = S.resultados[id];
       r.porEspecie.forEach(e => {
         const f = e.fid ? window.CALC.FN[e.fid] : null;
-        rows.push([{ v: id, s: s.text }, { v: e.nombre, s: s.text }, { v: (S.especiesInfo[e.key] || {}).sci || 'No figura en D.S. 68', s: s.text }, { v: e.cat.code + ' · ' + ((window.NORMATIVA.CATEGORIAS[e.cat.code] || {}).nombre || ''), s: e.cat.amenazada ? s.bad : s.text },
+        rows.push([{ v: id, s: s.text }, { v: e.nombre, s: s.text }, { v: (S.especiesInfo[e.key] || {}).sci || 'No figura en D.S. 68', s: s.wrap }, { v: e.cat.code + ' · ' + ((window.NORMATIVA.CATEGORIAS[e.cat.code] || {}).nombre || ''), s: e.cat.amenazada ? s.bad : s.wrap },
           { v: (e.cat.raw || '').replace(/\n/g, ' '), s: s.wrap }, { v: e.cat.fuente || '', s: s.wrap }, { v: Math.round(e.ini.n), s: s.int }, { v: Math.round(e.res.n), s: s.int }, { v: r2(e.ini.g), s: s.dec3 }, { v: r2(e.res.g), s: s.dec3 },
-          { v: r2(e.ini.v, 3), s: s.dec2 }, { v: r2(e.res.v, 3), s: s.dec2 }, { v: r2(e.h, 2), s: s.dec1 }, { v: f ? (f.usuario ? 'Definida por el usuario' : f.id) : 'Sin función', s: s.text }, { v: f ? f.variable : '', s: s.wrap }]);
+          { v: r2(e.ini.v, 3), s: s.dec2 }, { v: r2(e.res.v, 3), s: s.dec2 }, { v: r2(e.h, 2), s: s.dec1 }, { v: f ? (f.usuario ? 'Definida por el usuario' : f.id) : 'Sin función', s: s.wrap }, { v: f ? f.variable : '', s: s.wrap }]);
       });
     });
-    return { name: 'Especies y conservación', landscape: true, rows, cols: [7, 20, 26, 22, 26, 26, 10, 10, 10, 10, 10, 10, 10, 10, 32], freeze: [3, 2] };
+    return { name: 'Especies y conservación', landscape: true, rows, cols: [7, 18, 26, 34, 28, 50, 9, 9, 9, 9, 9, 9, 9, 12, 30], freeze: [3, 2] };
   }
 
   function hojaTipoForestal(S) {
@@ -166,14 +166,14 @@
     S.rodales.forEach(id => {
       const r = S.resultados[id];
       rows.push([{ v: `Rodal ${id}: ${r.tipo.nombre}`, s: s.subtitle }]);
-      rows.push([{ v: r.tipo.motivo + (r.tipo.alternativas.length ? ' También cumple: ' + r.tipo.alternativas.join(', ') + '.' : ''), s: s.note }]);
+      rows.push([{ v: r.tipo.motivo + (r.tipo.alternativas.length ? ' También cumple: ' + r.tipo.alternativas.join(', ') + '.' : ''), s: s.note, span: 3 }]);
       rows.push(['Tipo forestal', 'Cumple', 'Detalle'].map(v => ({ v, s: s.header })));
       r.tipo.criterios.forEach(c => rows.push([{ v: c.nombre, s: s.text }, { v: c.cumple ? 'Sí' : 'No', s: c.cumple ? s.ok : s.text }, { v: c.detalle, s: s.wrap }]));
       rows.push([{ v: 'Estado de desarrollo', s: s.label }, { v: r.estado.estado || 'Indeterminado', s: s.label }, { v: `${r.estado.criterio}. DMC inicial ${r2(r.DMCini, 1)} cm; altura media ${r2(r.hProm, 1) ?? '—'} m. Estado residual: ${r.estadoRes.estado || '—'} (DMC ${r2(r.DMCres, 1)} cm).`, s: s.wrap }]);
       rows.push([{ v: 'Categoría de bosque', s: s.label }, { v: r.categoria.cat, s: s.label }, { v: `Ley 20.283 ${r.categoria.art}. ` + (r.categoria.motivosP.concat(r.categoria.motivosCP).join(' ') || 'No presenta condiciones de preservación ni de conservación y protección.'), s: s.wrap }]);
       rows.push([]);
     });
-    return { name: 'Tipo forestal', rows, cols: [26, 14, 100] };
+    return { name: 'Tipo forestal', rows, cols: [28, 16, 90] };
   }
 
   function hojaCumplimiento(S) {
@@ -185,15 +185,15 @@
       if (b.checks.length) {
         rows.push(['Requisito', 'Estado', 'Detalle', 'Referencia'].map(v => ({ v, s: s.header })));
         b.checks.forEach(c => rows.push([{ v: c.item, s: s.wrap }, { v: map[c.estado][0], s: map[c.estado][1] }, { v: c.detalle, s: s.wrap }, { v: c.ref, s: s.wrap }]));
-      } else rows.push([{ v: 'No se seleccionó actividad inmediata a ejecutar.', s: s.note }]);
+      } else rows.push([{ v: 'No se seleccionó actividad inmediata a ejecutar.', s: s.note, span: 4 }]);
       rows.push([]);
       rows.push([{ v: `Métodos de corta para el tipo forestal ${r.tipo.nombre}`, s: s.subtitle }]);
-      if (r.metodos.especial) rows.push([{ v: r.metodos.especial, s: s.bad }]);
+      if (r.metodos.especial) rows.push([{ v: r.metodos.especial, s: s.bad, span: 4 }]);
       rows.push(['Método (D.S. 259)', 'Aplicable', 'Requisitos de regeneración', 'Restricciones y observaciones'].map(v => ({ v, s: s.header })));
       r.metodos.metodos.forEach(m => rows.push([{ v: `${m.nombre} (art. ${m.art})`, s: s.wrap }, { v: m.aplica === false ? 'No' : m.aplica ? 'Sí' : 'Sin tipo', s: m.aplica === false ? s.bad : m.aplica ? s.ok : s.text }, { v: m.requisitos + (m.maxG ? ` Extracción máxima: ${m.maxG} % del área basal.` : ''), s: s.wrap }, { v: [m.obs.join(' '), m.nota || ''].filter(Boolean).join(' '), s: s.wrap }]));
       rows.push([]);
     });
-    return { name: 'Cumplimiento', landscape: true, rows, cols: [34, 13, 80, 30] };
+    return { name: 'Cumplimiento', landscape: true, rows, cols: [36, 13, 70, 50] };
   }
 
   function hojaFunciones(S) {
@@ -207,7 +207,7 @@
       const f = window.CALC.FN[fid];
       rows.push([f.usuario ? 'Usuario' : f.id, f.pag, f.especies.join(' - '), [...usadas.get(fid)].join(', '), f.regiones.join(' - '), f.estructura, f.eq, f.variable, f.dlu, f.usaH ? (f.alturaDesc || f.alturaTipo) : 'No usa', f.rangoD, f.rangoH, f.fuente, f.anio, f.r2, f.validacion + (f.valTot ? ` (${f.valOk}/${f.valTot})` : ''), f.nota || ''].map(v => ({ v, s: s.wrap })));
     });
-    return { name: 'Funciones de volumen', landscape: true, rows, cols: [6, 7, 22, 22, 10, 13, 50, 30, 8, 20, 14, 12, 18, 7, 8, 16, 30], freeze: [3, 1] };
+    return { name: 'Funciones de volumen', landscape: true, rows, cols: [9, 8, 22, 22, 12, 13, 50, 28, 8, 20, 16, 16, 20, 7, 14, 18, 30], freeze: [3, 1] };
   }
 
   function hojaFuentes() {
@@ -293,7 +293,7 @@
           'Las parcelas sin datos (una fila con Rodal y Parcela pero sin Especie ni Dap) no se consideran en el número de parcelas ni en los cálculos.',
           'Ejemplo de fila: 1 | 1 | Roble (Nothofagus obliqua) | 23,5 | N'].map(t => [{ v: t, s: s.wrap }])]
     };
-    const d68 = { name: 'Especies D.S. 68', cols: [32, 60], rows: [['Nombre para el inventario', 'Nombres comunes (D.S. 68/2009)'].map(v => ({ v, s: s.header })), ...window.DS68_ESPECIES.map(e => [(window.CALC.CAT.especies[e.s] || {}).nombreComun + ' (' + e.s + ')', e.c])], freeze: [1, 0] };
+    const d68 = { name: 'Especies D.S. 68', cols: [48, 70], rows: [['Nombre para el inventario', 'Nombres comunes (D.S. 68/2009)'].map(v => ({ v, s: s.header })), ...window.DS68_ESPECIES.map(e => [(window.CALC.CAT.especies[e.s] || {}).nombreComun + ' (' + e.s + ')', e.c])], freeze: [1, 0] };
     return window.XLSXIO.writeXlsx([inv, ins, d68]);
   }
 

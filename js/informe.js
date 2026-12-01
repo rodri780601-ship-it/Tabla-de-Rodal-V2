@@ -22,7 +22,7 @@
     const val = (f, keys, est, c) => keys.reduce((a, k) => a + (c === 'n' ? NE[k][est][f.clase.i] : (f.sp[k][est][c] || 0)), 0);
     const tot = grupos.map(() => [0, 0, 0, 0]);
     const fc = (x) => fmt(x, x % 1 ? 1 : 0);
-    let h = `<table class="tr"><thead><tr><th colspan="3">Especie</th>${[...bloques, { nombre: 'Total' }].map(b => `<th colspan="4">${esc(b.nombre)}</th>`).join('')}</tr>
+    let h = `<table class="tr"><colgroup><col style="width:3.4%"><col style="width:3.4%"><col style="width:3.8%">${'<col style="width:4.47%">'.repeat(20)}</colgroup><thead><tr><th colspan="3">Especie</th>${[...bloques, { nombre: 'Total' }].map(b => `<th colspan="4">${esc(b.nombre)}</th>`).join('')}</tr>
       <tr><th colspan="2" rowspan="2">Rango (cm)<br>≤ Ø &lt;</th><th rowspan="2">Mc</th>${grupos.map(() => `<th colspan="2">N (árb./ha)</th><th colspan="2">${titulo2}</th>`).join('')}</tr>
       <tr>${grupos.map(() => '<th>Ini.</th><th>Res.</th><th>Ini.</th><th>Res.</th>').join('')}</tr></thead><tbody>`;
     filas.forEach(f => {
@@ -53,17 +53,17 @@
       <p>Inventario: predio <b>${esc((S.antecedentes || {}).predio || '—')}</b>, comuna de <b>${esc((S.antecedentes || {}).comuna || '—')}</b>, región de <b>${esc(reg || '—')}</b> · ${S.rodales.length} rodal(es) · ${S.arboles.length.toLocaleString('es-CL')} árboles</p>
       <p>Tipo de muestreo: <b>${esc(MUESTREO[S.config.muestreo] || '')}</b>${S.config.fecha ? ` · Fecha de muestreo: <b>${esc(S.config.fecha.split('-').reverse().join('-'))}</b>` : ''} · Parcela ${esc(S.config.forma)} de ${fmt(S.config.area, 2)} m² (${esc(window.APP_descDims())}) · Factor de expansión ${fmt(10000 / S.config.area, 2)}</p></header>
       <h2>1. Resumen por rodal</h2>
-      <table class="it resumen"><thead><tr><th rowspan="2">Rodal</th><th rowspan="2">Sup. (ha)</th><th rowspan="2">Tipo forestal</th><th rowspan="2">Estado de desa­rrollo</th><th rowspan="2">Categoría de bosque</th><th colspan="2">DMC (cm)</th><th colspan="3">N (árb/ha)</th><th colspan="3">G (m²/ha)</th><th colspan="3">V (m³/ha)</th><th rowspan="2">Actividad inmediata</th></tr><tr><th>Ini.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th></tr></thead><tbody>
+      <table class="it resumen"><thead><tr><th rowspan="2">Rodal</th><th rowspan="2">Sup. (ha)</th><th rowspan="2">Tipo forestal</th><th rowspan="2">Estado de desarrollo</th><th rowspan="2">Categoría de bosque</th><th colspan="2">DMC (cm)</th><th colspan="3">N (árb/ha)</th><th colspan="3">G (m²/ha)</th><th colspan="3">V (m³/ha)</th><th rowspan="2">Actividad inmediata</th></tr><tr><th>Ini.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th><th>Ini.</th><th>Ext.</th><th>Res.</th></tr></thead><tbody>
       ${rs.map(r => { const aj = window.APP_ajustesRodal ? window.APP_ajustesRodal(r) : {}; const c = (v, calc) => calc == null ? `<td>${esc(v)}</td>` : `<td class="ajuste">${esc(v)}<div class="calc">Calculado: ${esc(calc)}</div></td>`;
-        return `<tr><td>${esc(r.id)}</td><td class="n">${r.cfg.superficie === '' ? '—' : fmt(Number(r.cfg.superficie), 2)}</td>${c(r.tipo.nombre, aj.tipo)}${c(r.estado.estado || '—', aj.estado)}${c(r.categoria.cat, aj.categoria)}<td class="n">${fmt(r.DMCini)}</td><td class="n">${fmt(r.DMCres)}</td><td class="n">${fmt(r.tot.ini.n, 0)}</td><td class="n">${fmt(r.tot.ext.n, 0)}</td><td class="n">${fmt(r.tot.res.n, 0)}</td><td class="n">${fmt(r.tot.ini.g, 2)}</td><td class="n">${fmt(r.tot.ext.g, 2)}</td><td class="n">${fmt(r.tot.res.g, 2)}</td><td class="n">${r.tot.ini.v == null ? '—' : fmt(r.tot.ini.v, 1)}</td><td class="n">${r.tot.ext.v == null ? '—' : fmt(r.tot.ext.v, 1)}</td><td class="n">${r.tot.res.v == null ? '—' : fmt(r.tot.res.v, 1)}</td><td>${esc(r.bases.actividad ? r.bases.actividad.nombre : '—')}</td></tr>`; }).join('')}
+        return `<tr><td class="c">${esc(r.id)}</td><td class="n">${r.cfg.superficie === '' ? '—' : fmt(Number(r.cfg.superficie), 2)}</td>${c(r.tipo.nombre, aj.tipo)}${c(r.estado.estado || '—', aj.estado)}${c(r.categoria.cat, aj.categoria)}<td class="n">${fmt(r.DMCini)}</td><td class="n">${fmt(r.DMCres)}</td><td class="n">${fmt(r.tot.ini.n, 0)}</td><td class="n">${fmt(r.tot.ext.n, 0)}</td><td class="n">${fmt(r.tot.res.n, 0)}</td><td class="n">${fmt(r.tot.ini.g, 2)}</td><td class="n">${fmt(r.tot.ext.g, 2)}</td><td class="n">${fmt(r.tot.res.g, 2)}</td><td class="n">${r.tot.ini.v == null ? '—' : fmt(r.tot.ini.v, 1)}</td><td class="n">${r.tot.ext.v == null ? '—' : fmt(r.tot.ext.v, 1)}</td><td class="n">${r.tot.res.v == null ? '—' : fmt(r.tot.res.v, 1)}</td><td>${esc(r.bases.actividad ? r.bases.actividad.nombre : '—')}</td></tr>`; }).join('')}
       </tbody></table>
       <p class="nota">Ini. = inicial · Ext. = extracción · Res. = residual.</p>
       ${window.APP_ajustesRodal && rs.some(r => Object.values(window.APP_ajustesRodal(r)).some(Boolean)) ? '<p class="nota"><span class="marca-ajuste"></span> Valor ajustado manualmente por el profesional (difiere del calculado a partir del inventario); debe justificarse en el estudio técnico.</p>' : ''}
       <h2>2. Estadísticos del muestreo</h2>
-      <table class="it"><thead><tr><th rowspan="2">Rodal</th><th rowspan="2">Parcelas</th><th rowspan="2">t de Student (95 %)</th><th colspan="2">Media</th><th colspan="2">Desviación estándar</th><th colspan="2">Varianza</th><th colspan="2">Coeficiente de variación</th><th colspan="2">Error de muestreo</th></tr>
+      <table class="it"><thead><tr><th rowspan="2">Rodal</th><th rowspan="2">Parcelas</th><th rowspan="2">t de Student (95&nbsp;%)</th><th colspan="2">Media</th><th colspan="2">Desviación estándar</th><th colspan="2">Varianza</th><th colspan="2">Coeficiente de variación</th><th colspan="2">Error de muestreo</th></tr>
       <tr><th>N (árb/ha)</th><th>G (m²/ha)</th><th>N (árb/ha)</th><th>G (m²/ha)</th><th>N (árb/ha)²</th><th>G (m²/ha)²</th><th>N (%)</th><th>G (%)</th><th>N (%)</th><th>G (%)</th></tr></thead><tbody>
-      ${rs.map(r => { const s = window.APP_recalcStats(r); return `<tr><td>${esc(r.id)}</td><td class="n">${s.n}</td><td class="n">${fmt(s.t, 3)}</td><td class="n">${fmt(s.N.media, 0)}</td><td class="n">${fmt(s.G.media, 2)}</td><td class="n">${fmt(s.N.s, 1)}</td><td class="n">${fmt(s.G.s, 2)}</td><td class="n">${fmt(s.N.var, 1)}</td><td class="n">${fmt(s.G.var, 3)}</td><td class="n">${fmt(s.N.cv, 1)}</td><td class="n">${fmt(s.G.cv, 1)}</td><td class="n">${fmt(s.N.ePct, 1)}</td><td class="n">${fmt(s.G.ePct, 1)}</td></tr>`; }).join('')}
-      ${(() => { const e = window.APP_estratificado(); return e ? `<tr class="tot"><td>Conjunto (estratificado)</td><td class="n">${e.n}</td><td class="n">${fmt(e.t, 3)}</td><td class="n">${fmt(e.N.media, 0)}</td><td class="n">${fmt(e.G.media, 2)}</td><td>—</td><td>—</td><td class="n">${fmt(e.N.var, 2)}</td><td class="n">${fmt(e.G.var, 4)}</td><td>—</td><td>—</td><td class="n">${fmt(e.N.ePct, 1)}</td><td class="n">${fmt(e.G.ePct, 1)}</td></tr>` : ''; })()}
+      ${rs.map(r => { const s = window.APP_recalcStats(r); return `<tr><td class="c">${esc(r.id)}</td><td class="n">${s.n}</td><td class="n">${fmt(s.t, 3)}</td><td class="n">${fmt(s.N.media, 0)}</td><td class="n">${fmt(s.G.media, 2)}</td><td class="n">${fmt(s.N.s, 1)}</td><td class="n">${fmt(s.G.s, 2)}</td><td class="n">${fmt(s.N.var, 1)}</td><td class="n">${fmt(s.G.var, 3)}</td><td class="n">${fmt(s.N.cv, 1)}</td><td class="n">${fmt(s.G.cv, 1)}</td><td class="n">${fmt(s.N.ePct, 1)}</td><td class="n">${fmt(s.G.ePct, 1)}</td></tr>`; }).join('')}
+      ${(() => { const e = window.APP_estratificado(); return e ? `<tr class="tot"><td>Conjunto (estratificado)</td><td class="n">${e.n}</td><td class="n">${fmt(e.t, 3)}</td><td class="n">${fmt(e.N.media, 0)}</td><td class="n">${fmt(e.G.media, 2)}</td><td class="c">—</td><td class="c">—</td><td class="n">${fmt(e.N.var, 2)}</td><td class="n">${fmt(e.G.var, 4)}</td><td class="c">—</td><td class="c">—</td><td class="n">${fmt(e.N.ePct, 1)}</td><td class="n">${fmt(e.G.ePct, 1)}</td></tr>` : ''; })()}
       </tbody></table>
     </section>`;
     const U = S.utm || { huso: '', parcelas: {} };
@@ -129,12 +129,12 @@
       <p>Datum WGS 84 · Huso ${U.huso ? esc(U.huso) + ' S' : 'no informado'}</p>
       ${rs.map(r => `<div class="bloque"><h3>Rodal ${esc(r.id)}</h3>
       <table class="it"><thead><tr><th>Parcela</th><th>Árboles</th><th>N (árb/ha)</th><th>G (m²/ha)</th><th>Este (m)</th><th>Norte (m)</th></tr></thead><tbody>
-      ${r.parcelas.map(p => { const c = U.parcelas[r.id + '|' + p.parcela] || {}; return `<tr><td>${esc(p.parcela)}</td><td class="n">${p.arboles}</td><td class="n">${fmt(p.n, 0)}</td><td class="n">${fmt(p.g, 2)}</td><td class="n">${co(c.e)}</td><td class="n">${co(c.n)}</td></tr>`; }).join('')}
+      ${r.parcelas.map(p => { const c = U.parcelas[r.id + '|' + p.parcela] || {}; return `<tr><td class="c">${esc(p.parcela)}</td><td class="n">${p.arboles}</td><td class="n">${fmt(p.n, 0)}</td><td class="n">${fmt(p.g, 2)}</td><td class="n">${co(c.e)}</td><td class="n">${co(c.n)}</td></tr>`; }).join('')}
       </tbody></table></div>`).join('')}
       <p class="nota">Densidad y área basal por parcela, de carácter referencial, para apoyar el análisis de la homogeneidad del rodal.</p>
       <h3>A.2 Funciones de volumen utilizadas</h3>
       <table class="it"><thead><tr><th>N°</th><th>Especie</th><th>Región</th><th>Ecuación</th><th>Variable</th><th>Fuente</th></tr></thead><tbody>
-      ${[...usadas.keys()].sort(window.CALC.ordenFid).map(id => { const f = window.CALC.FN[id]; return `<tr><td>${f.usuario ? 'Usuario' : f.id}</td><td>${esc([...usadas.get(id)].join(', '))}</td><td>${esc(f.regiones.join(' - '))}</td><td class="eq">${esc(f.eq)}</td><td>${esc(f.variable)}</td><td>${esc(f.fuente)} (${esc(f.anio)})</td></tr>`; }).join('')}
+      ${[...usadas.keys()].sort(window.CALC.ordenFid).map(id => { const f = window.CALC.FN[id]; return `<tr><td class="c">${f.usuario ? 'Usuario' : f.id}</td><td>${esc([...usadas.get(id)].join(', '))}</td><td class="c">${esc(f.regiones.join(' - '))}</td><td>${esc(f.eq)}</td><td>${esc(f.variable)}</td><td>${esc(f.fuente)} (${esc(f.anio)})</td></tr>`; }).join('')}
       </tbody></table>
     </section>`;
     return h;
@@ -157,23 +157,26 @@
 #informe .ihead p { margin: 2pt 0; }#informe table { border-collapse: collapse; width: 100%; }
 #informe thead { display: table-header-group; }
 #informe tr, #informe figure, #informe .bloque, #informe .par { break-inside: avoid; }
-#informe table.it th, #informe table.it td, #informe table.kv th, #informe table.kv td { border: 0.5pt solid #9a9a9a; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
+/* Todas las tablas usan el mismo tamaño de letra (7,5 pt). Encabezados centrados; números a la derecha;
+   identificadores (rodal, parcela, N°) centrados; textos a la izquierda. */
+#informe table.it, #informe table.kv, #informe table.tr { font-size: 7.5pt; line-height: 1.3; }
+#informe table.it th, #informe table.it td, #informe table.kv th, #informe table.kv td { border: 0.5pt solid #9a9a9a; padding: 2pt 3.5pt; vertical-align: middle; text-align: left; }
 #informe table.it th, #informe table.kv th { background: #dde8dc; font-weight: bold; }
+#informe table.it thead th { text-align: center; }
 #informe table.kv th { width: 30%; }
-#informe td.n { text-align: right; white-space: nowrap; }
-#informe td.eq { font-size: 7.5pt; }
+#informe table td.n, #informe table th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#informe table td.c, #informe table th.c { text-align: center; }
 #informe tr.tot td { font-weight: bold; background: #f0f0ea; }
-#informe table.tr { font-size: 7.6pt; }
-#informe table.tr th, #informe table.tr td { border: 0.5pt solid #9a9a9a; padding: 1.5pt 3pt; text-align: right; }
-#informe table.tr th { background: #dde8dc; text-align: center; }
+#informe table.tr th, #informe table.tr td { border: 0.5pt solid #9a9a9a; padding: 1.5pt 2pt; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#informe table.tr th { background: #dde8dc; text-align: center; vertical-align: middle; }
 #informe table.tr td.res { background: #eef3ec; }
 #informe table.tr tr.tot td { text-align: right; }
 #informe table.tr tr.tot td:first-child { text-align: center; }
-#informe .nota { font-size: 7.8pt; color: #444; margin: 3pt 0; }
+#informe .nota { font-size: 7.5pt; color: #444; margin: 3pt 0; }
 #informe .aj-manual { font-style: italic; color: #7a5200; }
-#informe table.it.resumen { font-size: 7pt; table-layout: auto; }
+#informe table.it.resumen { table-layout: auto; }
 #informe table.it.resumen th, #informe table.it.resumen td { padding: 1.5pt 2pt; }
-#informe table.it.resumen th { text-align: center; vertical-align: middle; }
+#informe table.it.resumen th { text-align: center; }
 #informe table.it.resumen td { overflow-wrap: anywhere; }
 #informe table.it.resumen td.res, #informe table.it.resumen th.res { background: #eef3ec; }
 #informe td.ajuste { background: #fbf0d6; box-shadow: inset 2.5pt 0 0 #9a6700; font-weight: bold; }
@@ -188,11 +191,10 @@
 #informe .cols2 figure.if { margin: 0; min-width: 0; }
 #informe .cols2 .ley { font-size: 7pt; gap: 6pt; flex-wrap: wrap; }
 #informe .cols2 + table, #informe .cols2 + .bloque { margin-top: 10pt; }
-#informe table.it.compacta { font-size: 7.5pt; }
 #informe table.it.compacta th, #informe table.it.compacta td { padding: 1.2pt 3pt; }
-#informe .cols2 figure table.it { font-size: 7pt; margin-top: 4pt; }
+#informe .cols2 figure table.it { margin-top: 4pt; }
 #informe .cols2 figure table.it th { white-space: normal; text-align: center; }
-#informe .ley { display: flex; gap: 10pt; font-size: 8pt; color: #444; margin: 2pt 0; }
+#informe .ley { display: flex; gap: 10pt; font-size: 7.5pt; color: #444; margin: 2pt 0; }
 #informe .ley i { display: inline-block; width: 8pt; height: 8pt; border-radius: 2pt; margin-right: 3pt; vertical-align: -1pt; }
 #informe .st-no, #informe .st-pend, #informe .res-bad { color: #b42318; font-weight: bold; }
 #informe .st-si, #informe .res-ok { color: #1e6b35; font-weight: bold; }
